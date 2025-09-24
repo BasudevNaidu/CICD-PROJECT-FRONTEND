@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthVault - Debug Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        .success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid #22c55e;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+        button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 HealthVault Pro - Debug Test</h1>
+        <p>If you can see this page, your browser and server are working correctly!</p>
+        
+        <div class="success">
+            <h3>✅ System Check</h3>
+            <p><strong>Server:</strong> Running on port 3000 ✓</p>
+            <p><strong>Browser:</strong> Loading HTML/CSS ✓</p>
+            <p><strong>JavaScript:</strong> <span id="js-status">Testing...</span></p>
+        </div>
+
+        <div style="margin: 2rem 0;">
+            <button onclick="testJS()">Test JavaScript</button>
+            <button onclick="goToReact()">Go to Login Page</button>
+            <button onclick="clearStorage()">Clear Storage</button>
+        </div>
+
+        <div style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; margin-top: 2rem;">
+            <h3>🔍 Troubleshooting Steps</h3>
+            <ol style="text-align: left; padding-left: 2rem;">
+                <li>If you see this page → Server is working ✅</li>
+                <li>Click "Test JavaScript" → If it works, JS is enabled ✅</li>
+                <li>Click "Try React App" → This will load the main application</li>
+                <li>If React doesn't load, check browser console (F12)</li>
+                <li>Try different browsers (Chrome, Firefox, Safari)</li>
+            </ol>
+        </div>
+
+        <div style="margin-top: 2rem; font-size: 14px; opacity: 0.8;">
+            <p>Current URL: <span id="current-url"></span></p>
+            <p>User Agent: <span id="user-agent"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Test JavaScript functionality
+        function testJS() {
+            document.getElementById('js-status').innerHTML = '✅ Working!';
+            document.getElementById('js-status').style.color = '#22c55e';
+            alert('JavaScript is working correctly!');
+        }
+
+        function goToReact() {
+            // Clear storage first to ensure fresh start
+            localStorage.clear();
+            sessionStorage.clear();
+            // Go to login page
+            window.location.href = '/login';
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            alert('Browser storage cleared! Click "Try React App" now.');
+        }
+
+        // Update page info
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('user-agent').textContent = navigator.userAgent.substring(0, 80) + '...';
+
+        // Auto-test JavaScript on load
+        setTimeout(() => {
+            document.getElementById('js-status').innerHTML = '✅ Working!';
+            document.getElementById('js-status').style.color = '#22c55e';
+        }, 1000);
+    </script>
+</body>
+</html>

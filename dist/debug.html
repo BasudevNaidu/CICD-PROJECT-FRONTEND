@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthVault Debug Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .status {
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+        .success { border-left: 4px solid #22c55e; }
+        .error { border-left: 4px solid #ef4444; }
+        .warning { border-left: 4px solid #f59e0b; }
+        button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        pre {
+            background: rgba(0,0,0,0.3);
+            padding: 1rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 HealthVault Pro - Debug Page</h1>
+        <p>This page helps diagnose any issues with the application.</p>
+        
+        <div class="status success">
+            <h3>✅ Server Status</h3>
+            <p>Development server is running successfully!</p>
+            <p><strong>URL:</strong> <a href="/" style="color: #22c55e;">http://localhost:5173</a></p>
+        </div>
+
+        <div class="status" id="react-status">
+            <h3>🔄 React Application Status</h3>
+            <p id="react-message">Checking React application...</p>
+        </div>
+
+        <div class="status">
+            <h3>🔧 Quick Actions</h3>
+            <button onclick="clearStorage()">Clear Browser Storage</button>
+            <button onclick="goToLogin()">Go to Login Page</button>
+            <button onclick="goToHome()">Go to Home Page</button>
+            <button onclick="checkConsole()">Check Console Errors</button>
+        </div>
+
+        <div class="status">
+            <h3>📊 System Information</h3>
+            <p><strong>User Agent:</strong> <span id="userAgent"></span></p>
+            <p><strong>Current URL:</strong> <span id="currentUrl"></span></p>
+            <p><strong>Local Storage:</strong> <span id="localStorage"></span></p>
+            <p><strong>Session Storage:</strong> <span id="sessionStorage"></span></p>
+        </div>
+
+        <div class="status">
+            <h3>🐛 Console Errors</h3>
+            <pre id="consoleErrors">No errors captured yet. Click "Check Console Errors" button above.</pre>
+        </div>
+
+        <div class="status">
+            <h3>📋 Next Steps</h3>
+            <ol>
+                <li>If you see a blank page, check the console errors above</li>
+                <li>Try clearing browser storage and refreshing</li>
+                <li>Make sure you're accessing <a href="/" style="color: #60a5fa;">http://localhost:5173</a></li>
+                <li>Check if any browser extensions are blocking the page</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Capture console errors
+        let consoleErrors = [];
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        console.error = function(...args) {
+            consoleErrors.push({type: 'error', message: args.join(' '), time: new Date().toLocaleTimeString()});
+            originalConsoleError.apply(console, args);
+        };
+        
+        console.warn = function(...args) {
+            consoleErrors.push({type: 'warning', message: args.join(' '), time: new Date().toLocaleTimeString()});
+            originalConsoleWarn.apply(console, args);
+        };
+
+        // Update system information
+        document.getElementById('userAgent').textContent = navigator.userAgent;
+        document.getElementById('currentUrl').textContent = window.location.href;
+        document.getElementById('localStorage').textContent = Object.keys(localStorage).length + ' items';
+        document.getElementById('sessionStorage').textContent = Object.keys(sessionStorage).length + ' items';
+
+        // Check if React is working
+        function checkReactStatus() {
+            fetch('/')
+                .then(response => response.text())
+                .then(html => {
+                    if (html.includes('React') || html.includes('root')) {
+                        document.getElementById('react-status').className = 'status success';
+                        document.getElementById('react-message').textContent = '✅ React application appears to be set up correctly';
+                    } else {
+                        document.getElementById('react-status').className = 'status error';
+                        document.getElementById('react-message').textContent = '❌ React application may not be configured properly';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('react-status').className = 'status error';
+                    document.getElementById('react-message').textContent = '❌ Error checking React status: ' + error.message;
+                });
+        }
+
+        // Utility functions
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            alert('Browser storage cleared! You can now refresh the page.');
+            location.reload();
+        }
+
+        function goToLogin() {
+            window.location.href = '/';
+        }
+
+        function goToHome() {
+            window.location.href = '/home';
+        }
+
+        function checkConsole() {
+            const errorsElement = document.getElementById('consoleErrors');
+            if (consoleErrors.length === 0) {
+                errorsElement.textContent = 'No console errors detected so far.';
+            } else {
+                errorsElement.textContent = consoleErrors.map(err => 
+                    `[${err.time}] ${err.type.toUpperCase()}: ${err.message}`
+                ).join('\\n\\n');
+            }
+        }
+
+        // Check React status on load
+        checkReactStatus();
+
+        // Auto-refresh console errors every 2 seconds
+        setInterval(checkConsole, 2000);
+    </script>
+</body>
+</html>
